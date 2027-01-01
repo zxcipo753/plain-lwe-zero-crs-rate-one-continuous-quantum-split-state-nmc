@@ -1,0 +1,32 @@
+cff-version: "1.2.0"
+message: "Please cite this release when using the manuscript or its verification software."
+type: software
+title: "Continuous Quantum Split-State Non-Malleable Codes from Plain LWE"
+authors:
+  - given-names: Qian
+    family-names: Peng
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - given-names: Peiwei
+    family-names: Wu
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+contact:
+  - given-names: Qian
+    family-names: Peng
+    email: qianpeng@student.unimelb.edu.au
+version: "1.0.0"
+date-released: "2027-01-01"
+license: MIT
+abstract: >-
+  A self-contained manuscript and eight finite verification groups for
+  continuous non-malleable codes with two equal-length quantum shares,
+  no setup and aggregate rate approaching one. Under quantum-secure
+  decisional LWE, the construction covers two submissions and every
+  prescribed polynomial horizon. The observer receives the complete
+  record through the first rejection.
+keywords:
+  - non-malleable codes
+  - quantum information
+  - split-state tampering
+  - learning with errors
+  - quantum side information

@@ -1,0 +1,33 @@
+{
+  "title": "Continuous Quantum Split-State Non-Malleable Codes from Plain LWE",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2027-01-01",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "<p>Manuscript and Python verification software for continuous quantum split-state non-malleable codes under plain quantum-secure decisional LWE. Two equal-length shares have aggregate rate approaching one. The construction needs neither a common reference string nor a quantum random oracle.</p><p>One encoding supports two submissions or any prescribed polynomial horizon. The machines retain local quantum memory, the decoder consumes submissions, and the record ends at the first rejection or the horizon. The manuscript proves bounds on joint header uniformity and statistical quantum privacy. Eight finite checks illustrate the algebra and the stopped experiment.</p><p>Correspondence with Qian Peng at qianpeng@student.unimelb.edu.au.</p>",
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "non-malleable codes",
+    "quantum information",
+    "split-state tampering",
+    "learning with errors",
+    "quantum side information"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25861506",
+      "scheme": "doi",
+      "relation": "references"
+    }
+  ]
+}

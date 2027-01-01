@@ -1,0 +1,1759 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.08in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Continuous Quantum Split-State Non-Malleable Codes from Plain LWE},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfsubject={Continuous non-malleability for a prescribed polynomial horizon},
+  pdfkeywords={split-state codes, quantum side information, LWE}
+}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Unif}{\mathsf{U}}
+\newcommand{\Same}{\mathsf{SAME}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\form}[3]{\langle #1\vert #2\vert #3\rangle}
+\newcommand{\Hmin}{H_{\min}}
+\newcommand{\Dt}{\widetilde{D}}
+\newcommand{\Kt}{\widetilde{K}}
+\newcommand{\avg}{\mathcal{E}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\pref}{pref}
+\DeclareMathOperator{\Pad}{Pad}
+\DeclareMathOperator{\Adv}{Adv}
+\DeclareMathOperator{\GL}{GL}
+\setlength{\emergencystretch}{2em}
+\setlength{\heavyrulewidth}{0.065em}
+\setlength{\lightrulewidth}{0.04em}
+\widowpenalty=8000
+\clubpenalty=8000
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\title{\bfseries Continuous Quantum Split-State\\
+  Non-Malleable Codes from Plain LWE}
+\author{Qian Peng\thanks{Corresponding author. Email: qianpeng@student.unimelb.edu.au}
+  \and Peiwei Wu}
+\date{January 1, 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+One encoding is split between two machines that retain local quantum memory
+and submit registers repeatedly. The decoder consumes each submission and
+stops on the first rejection. We construct public codes for classical and
+quantum messages whose two shares have equal length and whose aggregate
+rate approaches one. Assuming plain quantum-secure decisional learning
+with errors, one efficient simulator reproduces the joint record, including
+the rejection time, up to computational indistinguishability. The result
+holds for two submissions and for every prescribed polynomial horizon.
+It needs no common reference string or quantum random oracle. We prove
+joint extraction with quantum side information, compare entire successful
+prefixes by a spectral filter, and simulate the first unchanged quantum
+header by a Bell test. We also give a sharp support bound for the header
+property and explain why statistical privacy of both quantum shares
+would force asymptotic rate at most one half.
+\end{abstract}
+
+\section{One encoding and a stopped record}\label{sec:result}
+
+Two successful decodings can each have a prescribed marginal law while
+their correlation reveals information about the input. Rejection creates
+a second problem. Even if two experiments usually agree, conditioning on
+a rare successful prefix can destroy that agreement. We compare the law
+of the entire ordered record, retaining the probability of each prefix
+throughout the proof.
+
+\begin{theorem}[Continuous non-malleability]\label{thm:main}
+Let \(T(n)\ge 2\) be any prescribed polynomial horizon. At security
+parameter \(\lambda\), write \(T=T(\lambda)\). Under the plain
+quantum-secure decisional LWE assumption of Section~\ref{sec:parameters},
+there are uniform public two-share codes for classical strings and for
+arbitrary quantum states with perfect recovery, exactly equal share lengths,
+and aggregate rate tending to one. Both satisfy computational
+non-malleability in the experiment below, including \(T=2\).
+For each allowed pair of machines, one polynomial-time simulator works
+for all efficient input preparations and observers. The distinguishing
+advantage for the entire stopped record, including the abort event and
+its position, is negligible in \(\lambda\).
+\end{theorem}
+
+There is no setup, common reference string (CRS), oracle of any kind,
+secret decoder state, or refresh. In particular there is no quantum
+random oracle (QROM). The encoder runs once. One may give \(T\) in unary
+or specify a public upper bound. A single code sized for capacity \(u\)
+works for all horizons up to \(u\). The quantifier is one family for
+each prescribed polynomial bound. A single fixed parameter family
+secure simultaneously for all polynomial horizons remains open.
+
+\subsection{The continuous experiment}\label{sec:interface}
+
+\paragraph{Preparation.}
+Prepare an efficient message--reference state on \(MR\), classical on
+\(M\) for the string version. The two machines may share any efficiently
+prepared entanglement independent of \(MR\) and of the encoder's
+randomness. We use uniform polynomial-size quantum circuits throughout.
+The same result holds under a consistent nonuniform convention, including
+for the LWE assumption.
+
+\paragraph{Submissions.}
+Give each machine one original share. At each date each machine supplies
+a fresh register of its share type to the decoder. It may retain
+arbitrary local quantum memory, measure, and adapt to its own entire
+history. Its operations may couple the header and payload. The decoder
+consumes both submitted registers. There are no further copies of the
+original codeword, no reset, and no re-encoding service.
+
+\paragraph{Record.}
+The decoder records the decoded value or quantum system on success.
+On the first failure it records \(\bot\) and stops permanently. Continuation
+signals success. The machines neither communicate nor receive decoded
+values. An efficient observer receives the joint ordered record, the
+stop time, and \(R\). It may also receive the left machine's final memory.
+The right memory is traced out. Keeping neither memory gives the direct
+continuous extension of the one-shot experiment~\cite{companion}.
+
+\paragraph{Ideal experiment.}
+The simulator uses only the machines' descriptions and public lengths.
+It may issue \(\Same\) or supply its own replacement systems, arbitrarily
+correlated across dates and with its simulated left memory. Abort also
+stops the ideal experiment. The functionality substitutes the original
+string at every \(\Same\), or routes the original quantum register at a
+single \(\Same\), preserving its correlations with \(R\). On a record
+without \(\Same\) it discards \(M\). It never gives \(M\) to the
+simulator. A replacement can happen to equal the message.
+
+In the basic experiment this gives an input-independent mixture of
+instructions with subnormalized replacement states, tensored with the
+original \(MR\) on identity branches and with the original \(R\) marginal
+otherwise. The functionality places the systems in record order and
+hides the instruction labels. For every efficient preparation and binary
+observer the absolute difference of real and ideal acceptance
+probabilities must be negligible.
+
+Section~\ref{sec:feedback} extends the experiment to a controller that
+sees decoded outputs, can stop at will, and can send \(O(\log\lambda)\)
+command bits on a fixed schedule. Unrestricted decoded-output feedback,
+pooling both workspaces, and resubmitting decoded codewords lie outside
+this interface.
+
+\subsection{Rate and privacy}
+
+Count one classical bit as one qubit. Rate is the logical length divided
+by the sum of the physical lengths. With \(N=u^{24}\) and \(b=16u\),
+each share costs \(N^2+2N+2b\). The exact losses are
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Input & Logical length & One minus aggregate rate\\
+\midrule
+Classical & \(2N^2-N\) bits &
+\(\displaystyle\frac{5N+4b}{2N^2+4N+4b}\)\\[.45em]
+Quantum & \(2N^2+2N-2\lambda\) qubits &
+\(\displaystyle\frac{2N+4b+2\lambda}{2N^2+4N+4b}\)\\[.35em]
+\bottomrule
+\end{tabular}
+\end{center}
+Each original share separately has statistical privacy for classical
+messages, even under indefinite storage, and computational privacy for
+quantum messages. Section~\ref{sec:privacywall} explains the distinction.
+
+\subsection{Relation to prior work}
+
+Faust et al.~\cite{faust} studied continuous non-malleability under
+repeated tampering. The continuous split-state literature, including
+the work of Ostrovsky, Persiano, and Daniele Venturi~\cite{opv} and
+Chattopadhyay and Li~\cite{cl17}, studies the additional constraint
+that tampering acts on separated parts. Venturi's classical
+three-split-state construction~\cite{venturi} uses three parts, while
+one-shot quantum split-state non-malleable codes were developed by
+Aggarwal, Boddu, and Jain~\cite{abj24} and Boddu, Goyal, Jain, and
+Ribeiro~\cite{bgjr25}. Here two machines hold quantum shares, retain
+local quantum work, and relinquish each submitted register. Our
+comparison includes the reference, the joint sequence of decoded
+systems, and the position of the first rejection. These interface
+choices matter when comparing rates or numbers of submissions across
+models.
+
+Three of our companion preprints establish nearby baselines with
+strictly distinct model boundaries. First, our classical plain-model
+continuous two-split-state construction~\cite{classicalcnmc} operates
+with two purely classical shares and no CRS, where balanced
+equal-length shares are capped at rate \(1/2\). Second, our earlier
+continuous quantum non-malleable code~\cite{continuousqnmc} achieves
+rate approaching \(1\) with equal-length quantum shares only using a
+public CRS (or three shares), whereas its plain-model \(0\)-CRS
+construction concentrates the quantum register on a single side so that
+equal-length alignment falls back to rate \(1/2\). The present work
+achieves \(0\)-CRS, truly equal-length two-sided quantum shares, and
+aggregate rate \(1 - o(1)\) simultaneously—with statistical
+individual-share privacy for classical messages, computational
+individual-share privacy for quantum messages, left-memory visibility
+\(Q\), \(O(\log\lambda)\) controller feedback, and the matching row
+lower bound \(N_R \ge (r+1)\ell\)—while retaining the same honest open
+problem of a single fixed block length secure simultaneously for all
+polynomial horizons. Third, our one-shot companion~\cite{companion}
+covers \(T=1\) only and supplies the coherent Pauli encoding, spectral
+filter, and distribution of shared work before the headers are known.
+We derive all needed identities self-containedly here. In a successful
+prefix all outer projections together give one product range map.
+Twirling its products inside the spectral argument transfers all inner
+payloads together. This needs joint uniformity against a list of header
+values and one party's residual work. Sections~\ref{sec:extractor}
+and~\ref{sec:feistel} prove that property. Section~\ref{sec:stopping}
+recovers the stopped law by subtracting scores for successful prefixes.
+Section~\ref{sec:bell} analyzes a Bell test at the first unchanged
+header pair with all other outputs present, including a possible later
+use of the same pair.
+
+\paragraph{Conventions.}
+All logarithms are binary. We write \(\norm{\cdot}_1\) for the trace
+norm and use half that norm for trace distance. Vector and operator
+norms have no subscript. Subnormalized states include their branch
+probabilities. Tensor identities, register permutations, and untouched
+reference systems are often implicit.
+
+\section{Parameters, fields, and computation}\label{sec:parameters}
+
+\subsection{The assumption and a public generator}
+
+Fix \(\lambda\ge 2\) and put
+\[
+  l=4\lambda,\qquad a_0=8\lceil\log\lambda\rceil,\qquad q=2^{a_0}.
+\]
+Let \(A\) be uniform in \(\mathbb{Z}_q^{l\times\lambda}\), let \(s\)
+be uniform in \(\mathbb{Z}_q^\lambda\), and draw independent integer
+errors with masses proportional to \(\exp(-\pi e^2/\lambda^2)\).
+Our assumption is that quantum polynomial-time tests cannot distinguish
+the classical pair \((A,As+e\bmod q)\) from \((A,y)\) with independent
+uniform \(y\in\mathbb{Z}_q^l\), except with negligible advantage.
+Only ordinary single-string classical challenges are used.
+
+We construct a public, reversibly evaluable pseudorandom generator
+\(G\). Truncate the errors to absolute value at most \(\lambda^2\).
+The ratio of consecutive tail weights beyond this point is at most
+\(\exp(-2\pi)\), so the omitted probability is
+\(O(l\exp(-\pi\lambda^2))\). With \(C=2\lambda^2+1\), approximate the
+normalized masses on this support by dyadics to total variation at
+most \(2^{-3\lambda}/l\) per coordinate. Compute the weights to
+absolute precision \(2^{-5\lambda}/(lC)\), normalize, round down on a
+comparably fine binary grid, and distribute the remaining grid units.
+The normalization denominator is at least one before rounding. Power
+series with range reduction suffice at polynomial precision.
+
+Use a single uniform grid point with
+\[
+  h_0=\lceil\log(C^l)\rceil+2\lambda
+\]
+bits in \([0,1)\) to sample the ordered product distribution by recursive
+interval subdivision. Only the current prefix interval is needed, and
+all dyadic endpoints have polynomial bit length. Each string probability
+differs by at most one grid unit, costing at most \(2^{-2\lambda}\)
+more in total variation. Thus the map
+\[
+  (A,s,\mathrm{grid})\longmapsto (A,As+e(\mathrm{grid})\bmod q)
+\]
+has pseudorandom output, input length
+\(\ell=l\lambda a_0+\lambda a_0+h_0\), and positive stretch
+\((l-\lambda)a_0-h_0\). For instance, with
+\(j=\lceil\log\lambda\rceil\), \(C\le 2^{2j+2}\), so
+\(h_0\le (8j+10)\lambda<24j\lambda\).
+
+For any polynomial stretch, keep the first \(\ell\) output bits as the
+next seed, emit the rest, repeat, and truncate. Replacing steps in
+chronological order leaves a fresh uniform seed independent of earlier
+releases at the next hybrid. A uniformly selected hybrid position
+telescopes signed gaps with polynomial loss. Throughout, \(G\) has
+\(\ell\) seed bits and its use specifies the requested output length.
+Public evaluations in the surrounding circuits, including reversible
+evaluations, always use \(G\) itself.
+
+\subsection{Capacity and finite fields}\label{sec:capacity}
+
+Choose a polynomially bounded power of two
+\[
+  u\ge\max\{16,\lambda,\ell,T\},
+\]
+for example the smallest such power. Size the whole code, including
+the polynomial degrees for the header, for capacity \(u\).
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Symbol & Size & Use\\
+\midrule
+\(b\) & \(16u\) & Bits per auxiliary field element\\
+\(a\) & \(u^4\) & Advice field degree\\
+\(D\) & \(u^6\) & Field degree for one-bit extraction\\
+\(s_0\) & \((2D)^2\) & Short seed length\\
+\(h\) & \(u^{16}\) & Alternating register length\\
+\(c\) & \(u^{18}\) & Initial product field degree\\
+\(N\) & \(u^{24}\) & Length of each base source\\
+\(L\) & \(2^\ell\) & Number of generator seeds\\
+\bottomrule
+\end{tabular}
+\end{center}
+We use inequalities for sufficiently large \(\lambda\). Enlarging \(u\)
+covers harmless finite initial cases.
+
+All fields use fixed public binary bases, with binary-linear operations
+where appropriate. For power-of-two extension degrees, repeatedly adjoin
+a root of \(Z^2+Z+v\) with \(v\) of absolute trace one. Indeed the
+image of \(z\mapsto z^2+z\) has codimension one and equals the trace-zero
+space. The trace polynomial is nonzero of degree less than the field size,
+so a trace-one basis element exists. Multiplication by a nonzero element
+then gives nondegeneracy of the trace pairing. For the small field of
+cardinality \(2D\), enumerate monic polynomials of degree \(\log(2D)\)
+and test irreducibility by trial division in time polynomial in \(D\).
+All truncations take initial binary coordinates.
+
+\section{A multi-output non-malleable extractor with quantum side information}
+\label{sec:extractor}
+
+Separate uniformity at each date would give no control over the joint
+record. We use advice and alternating extraction as in Boddu, Jain, and
+Kapshikar~\cite[Definitions 22--23 and Appendix B]{bjk}, with a different
+schedule and elementary seeded extractors. We prove the special case
+needed here without assuming a general multi-tampering theorem.
+
+Call the right source \(X\) and the left source \(Y\). They are independent
+uniform \(N\)-bit strings. The parties may share any independent
+finite-dimensional state and run local instruments producing up to \(u\)
+pairs \((X_j,Y_j)\), one local success bit each, and additional local
+classical flags. The observer may retain any desired \(Y\)-side work \(Q\).
+The flags include equality of each source with each of its local outputs
+and, in the application, auxiliary values on the right. Allow up to
+\(4u(b+2)\) flag bits in total, including success. All outputs used as
+classical data are measured or coherently copied with spare copies.
+We restrict to joint successes.
+
+\begin{theorem}[Joint extraction with one residual side]\label{thm:extract}
+There is an efficient \(h\)-bit function \(E(X,Y)\). Let \(B_{\mathrm{obs}}\)
+contain \(Q\), both flag lists, and \(E(X_j,Y_j)\) for precisely those
+\(j\) with \((X_j,Y_j)\ne(X,Y)\). Then
+\begin{equation}\label{eq:extract}
+  \norm{\rho_{E(X,Y)B_{\mathrm{obs}}}-\Unif_h\otimes\rho_{B_{\mathrm{obs}}}}_1
+       \le \eta,\qquad \eta=2^{-u^3},
+\end{equation}
+where \(\Unif_h\) is the uniform state on \(h\) bits and the marginal
+is the actual subnormalized marginal.
+\end{theorem}
+
+The equality flags determine the changed set, which may be empty.
+The estimate incurs no normalization cost. It makes no assertion with
+both parties' private work. We give the proof in the next five subsections.
+
+\subsection{A short seeded extractor}\label{sec:short}
+
+Use the convention \(\Hmin(V\mid B)\ge k\) if
+\(\rho_{VB}\le 2^{-k}I_V\otimes\sigma_B\) for some density operator
+\(\sigma_B\). Three facts follow directly. Applying a channel on \(B\)
+preserves the bound. A sender retaining \(V\) and sending a classical
+copy of \(r\) bits can lower the bound by at most \(r\), since each
+classical substate is dominated by the unsplit state. Finally any
+measurement guessing a classical \(V\) succeeds with probability at
+most \(2^{-k}\), by summing the operator bound against the guessing
+measurement. The coherent protocols below retain local copies so that
+each transmitted message is classical relative to the receiver and
+the source in this bound.
+
+For \(V\) of length at most \(N\), pad its last block and interpret
+the \(D\)-bit blocks as coefficients of \(P_V\) over \(\F_{2^D}\), in
+increasing order from degree zero. With uniform \(p,q\) in this field
+use the bit
+\[
+  f(V,p,q)=\Tr_{\F_{2^D}/\F_2}\bigl(qP_V(p)\bigr).
+\]
+For distinct equal-length inputs the average product of the two signs
+\((-1)^f\) has absolute value at most \(N2^{-D}\). Sum over \(q\)
+first and count roots of the nonzero difference polynomial in \(p\).
+
+Write \(\rho_v\) for the side-information substate at \(v\),
+\(\sigma=\sum_v\rho_v\), and take inverses on the support of \(\sigma\).
+For \(\Delta=\sum_v(-1)^{f(v,p,q)}\rho_v\), the weighted Schatten
+inequality proved in Section~\ref{sec:identities} gives
+\[
+  \norm{\Delta}_1^2
+       \le \Tr\bigl[(\sigma^{-1/4}\Delta\sigma^{-1/4})^2\bigr].
+\]
+The coefficients
+\(\Tr(\sigma^{-1/2}\rho_v\sigma^{-1/2}\rho_w)\) in the expansion are
+nonnegative and sum to one. Their diagonal sum is a guessing
+probability using the effects \(\sigma^{-1/2}\rho_v\sigma^{-1/2}\).
+Thus Cauchy--Schwarz and the sign estimate give
+\[
+  \E_{p,q}\norm{\Delta}_1\le \sqrt{2^{-k}+N2^{-D}}.
+\]
+For a classical bit, \(\norm{\Delta}_1\) is exactly the trace norm
+from a uniform bit times the side marginal at the specified seed.
+
+For \(m\le h\) index an \(s_0\)-bit seed by the \((2D)\times(2D)\)
+grid over the small field. Take the first \(m\) graphs of polynomials
+of degree at most two in lexicographic coefficient order. There are
+\((2D)^3\ge h\) such graphs, and any two meet at most twice. Read each
+graph in fixed order to obtain \(2D\) bits for one application of \(f\).
+Denote the resulting string by \(\Ext_m(V,\mathrm{seed})\).
+
+With a uniform independent public seed and \(k\ge 4m+D\), this is a
+strong extractor against quantum side information. Telescope between
+real prefixes with uniform suffixes. For the current graph disclose
+the seed outside it and the truth tables for the earlier bits as
+functions of their overlap bits. The tables depend only on \(V\) and
+the outside seed, cost at most \(4m\) bits, and permit reconstruction
+of the earlier bits after reading the graph. Conditional on each outside
+seed the graph is fresh, and the source has at least \(D\) bits of
+conditional min-entropy after the tables. The one-bit bound and
+processing give total trace norm at most
+\[
+  m\sqrt{(N+1)2^{-D}}.
+\]
+For large \(u\) the purified distance is at most \(\xi=2^{-D/6}\).
+For normalized states this metric is
+\(\sqrt{1-\norm{\sqrt{\rho}\sqrt{\sigma}}_1^2}\). It lies between
+trace distance and the square root of trace norm, is contractive,
+and is achieved by purifications using an isometry on the purifying
+space after zero padding (Uhlmann's theorem). Section~\ref{sec:identities}
+derives these facts. Using purified distance throughout the iteration
+avoids a square-root loss at each step.
+
+\subsection{Transferring a short seed in the proof}\label{sec:transferseed}
+
+Use pure dilations. Each classical variable needed in a marginal has
+an untouched copy on its generating side. Sending a value means
+transmitting a copy while retaining a copy. This communication only
+analyzes a deterministic function of the classical data. The split
+machines never have access to it.
+
+Write \(d(K\mid B)\) for the purified distance of \(K\) and the entire
+opposite laboratory \(B\) from uniform \(K\) times its actual \(B\)
+marginal. Suppose \(K\) of length \(s_0\) is on side \(A\),
+\(d(K\mid B)\le e\), and \(B\) holds a classical \(V\) with
+\(\Hmin(V\mid A)\ge 4m+D\). Copy \(K\) to \(B\) and there compute
+\(\Ext_m(V,K)\). Then
+\[
+  d(\Ext_m(V,K)\mid A)\le 2e+\xi.
+\]
+
+Indeed, leaving \(K\) and \(B\) fixed, embed the remainder of \(A\) by
+an isometry to within \(e\) of a clean purification. It consists of a
+maximally entangled uniform \(K\) and its partner, together with an
+independent copy of the original pure state purifying \(B\). In this
+state the copy of the original \(A\), including its old seed, is side
+information for \(V\). After sending \(K\), the retained \(K\) and
+partner are classical copies in the marginal used by the seeded
+estimate. That estimate costs \(\xi\). Comparing back costs \(e\) for
+the state and \(e\) for the marginal. The embedding on the remainder of
+\(A\) commutes with the seed copy and with computation on \(B\). The
+same argument works with the roles reversed.
+
+We also use the reverse embedding. For a longer \(Z\) at \(A\) with
+\(d(Z\mid B)\le e\), there is a pure state within \(e\) with \(Z\)
+exactly uniform against \(B\) and with the same lower bound on
+\(\Hmin(Y\mid A)\) for \(B\)'s source \(Y\). Take the clean purification
+above and embed its purifying work into padded \(A\) other than \(Z\).
+The operation acts on the old \(A\) and independent extra registers,
+so the entropy bound is preserved. Fresh local copies of \(Z\) or of
+other computational-basis controls can be made in both states. We use
+this nearby state only for a specified short part of an iteration.
+All subsequent source entropy claims concern the actual protocol.
+
+\subsection{Advice and the extraction algorithm}\label{sec:advice}
+
+Write \(X_1,Y_1\) for the first \(a\) bits and \(X_2,Y_2\) for the
+next \(c\) bits of the respective sources. In the \(a\)-bit field put
+\(r_0=X_1Y_1\). Encode each source as the coefficients of a polynomial
+in \(a\)-bit blocks, written \(P\) here. Form the concatenation
+\[
+   X_1\,\Vert\,Y_1\,\Vert\,P_X(r_0)\,\Vert\,P_Y(r_0).
+\]
+Replace each \(0\) by \(01\) and each \(1\) by \(10\) to obtain
+\(g=8a\) advice bits \(G_1,\ldots,G_g\). A subscripted advice bit here
+is unrelated to the generator. Initialize \(Z\) to the first \(h\)
+bits of \(X_2Y_2\) in the \(c\)-bit field. For each \(G_i\) in order
+perform the following update, where \(\pref_j\) selects the first \(j\)
+bits.
+\[
+\begin{aligned}
+  P&=\Ext_{s_0}(Y,\pref_{s_0}(Z)),\\
+  F&=
+  \begin{cases}
+     P & \text{if }G_i=0,\\
+     \Ext_{s_0}(Y,C),\quad C=\Ext_{s_0}(Z,P) & \text{if }G_i=1,
+  \end{cases}\\
+  Z&\gets\Ext_h(X,F).
+\end{aligned}
+\]
+Return the last \(Z\) as \(E(X,Y)\).
+
+Except on mass at most \(2u(N+1)2^{-a}\), every changed pair has
+different advice. Coincident advice requires both initial prefixes
+to agree. For a change of \(X\), given \(X\) and the \(X\)-side output
+\(X_j\), the opposite \(Y_1\) remains independent uniform before
+conditioning on any joint event, by no signalling. Except when
+\(X_1=0\), the point \(r_0\) is uniform and the nonzero difference
+polynomial has at most \(N\) roots. The same argument applies on the
+other side. Take a union bound on the original law, extending
+unsuccessful outputs arbitrarily. Equal weight ensures that every
+different advice string has a position with original bit \(1\) and
+other bit \(0\).
+
+\subsection{Initial secrecy after fixing a transcript}\label{sec:initial}
+
+Coherently exchange the flags, prefixes, and polynomial evaluations
+needed to compute all advice, original and returned. Retain all copies.
+This takes at most \(u^7\) bits for large \(u\). Fix the complete
+transcript \(\tau\), including successes. Following the communication
+with these messages fixed factors the projection onto the transcript
+into local contractions. The initial source registers and spare copies
+remain intact. Transcripts of probability less than \(2^{-u^8}\) have
+total mass at most \(2^{u^7-u^8}\).
+
+On each other transcript of probability \(p\), both source
+min-entropies against the opposite laboratory are at least \(N+\log p\).
+For example, given \(X=x\), the remote state before local selection is
+common to all \(x\). Selecting the \(X\) side gives a substate of that
+state. Applying the fixed remote contraction preserves domination, and
+division by \(p\) gives the claim with factor \(2^{-N}/p\). Reverse
+the roles for \(Y\).
+
+Now copy \(Y_2\) to the \(X\) laboratory and compute \(Z\) there.
+The sources may have become correlated, so we give the initial
+estimate explicitly. Put \(Q_0=2^c\). For any nontrivial binary character
+of the \(h\)-bit prefix, its values on products \(xy\) form a
+\(Q_0\times Q_0\) sign matrix with orthogonal rows of squared length
+\(Q_0\), by nondegeneracy of the field pairing. In the unnormalized
+signed \(Y\)-side marginal any contraction test has value of the form
+\[
+  Q_0^{-2}\sum_{x,y}\chi(xy)\ip{v_x}{w_y},
+   \qquad \norm{v_x},\norm{w_y}\le 1 .
+\]
+Here \(x,y\) are the slices \(X_2,Y_2\). Tracing the \(X\) side kills
+different \(x\) by the intact copy and different \(y\) by the
+transmitted copy. The remaining starting vector is common because
+the slices were independently uniform before the transcript. Apply
+the \(X\)-side transcript effect at \(x\) to that vector for \(v_x\),
+and the \(Y\)-side test compressed by its local transcript map at \(y\)
+for \(w_y\). This permits a coherent test on all remaining \(Y\) work.
+
+Cauchy--Schwarz and row orthogonality bound the expression by
+\(Q_0^{-1/2}\). Trace-norm duality and Fourier inversion over the \(h\)
+bits bound the normalized trace norm by \(2^h Q_0^{-1/2}/p\).
+Thus initially \(d(Z\mid Y\text{ laboratory})\le\xi\). Send the returned
+\(Y_2\) slices as well, so the \(X\) side can initialize all returned
+\(Z_j\). This last operation on the conditioning side cannot increase
+the distance.
+
+The source entropy bounds exceed \(N/2\) throughout the remaining
+protocol. Counting both directions together, the additional
+communication is at most
+\[
+  (u+1)c+20g(u+1)(h+s_0)<N/4
+\]
+for large \(u\). The first term includes the original \(Y_2\) copy.
+All transfers below send copies of strings of length at most \(h\).
+Apply the entropy loss rule of Section~\ref{sec:short} message by
+message. In particular,
+\[
+   N/2\ge 4h+D,\qquad h-(u+1)s_0\ge 4s_0+D .
+\]
+
+\subsection{One iteration with simultaneous changes}\label{sec:schedule}
+
+Work on a good fixed transcript. Call the \(X\) laboratory \(A\) and
+the \(Y\) laboratory \(B\) in this subsection. Run the deterministic
+iterations also on every changed pair. All current \(Z_j\) reside at
+\(A\). Mark \(j\) as soon as a position with original bit \(1\) and
+returned bit \(0\) has been processed. At the start of each iteration,
+\(B\) has copies of the marked \(Z_j\), and the original \(Z\) is
+within \(e\) of uniform given all of \(B\). Unmarked registers need
+satisfy no independence condition.
+
+First \(B\) computes the final seeds \(F_j\) for all previously marked
+indices from \(Y_j,Z_j\) and sends them to \(A\). Then \(A\) computes
+their next \(Z_j\) locally and holds them back. This preserves the bound
+on the old \(Z\). Keep old registers throughout.
+
+\paragraph{Original bit zero.}
+Laboratory \(A\) sends the original prefix of \(Z\), and \(B\) computes
+\(P\). By Section~\ref{sec:transferseed}, \(d(P\mid A)\le 2e+\xi\).
+Now \(A\) sends the entire old \(Z_j\) for every unmarked index.
+Laboratory \(B\) can compute their \(F_j\) locally regardless of their
+bits. Laboratory \(A\) also sends the next \(Z_j\) for all previously
+marked indices. Sending copies away from \(A\) cannot increase its
+information on \(P\). Laboratory \(B\) sends \(P\) to \(A\) for the
+original update. The new \(Z\) has distance at most \(4e+3\xi\) given
+\(B\). Only then does \(B\) send the unmarked \(F_j\) to \(A\) for
+their updates. No new index is marked.
+
+\paragraph{Original bit one.}
+Laboratory \(A\) sends the original prefix, \(B\) computes \(P\), and
+\(A\) sends the corresponding prefixes of all unmarked indices. Then
+\(B\) computes their \(P_j\) and sends \(P\) to \(A\) to compute \(C\).
+At this point
+\[
+  d(C\mid B)\le 2e+3\xi .
+\]
+For this assertion only, make the reverse embedding of
+Section~\ref{sec:transferseed} just before the original prefix is sent.
+In the nearby state \(Z\) is exactly uniform given \(B\), with the
+required \(Y\) entropy. Make a fresh copy of \(Z\) and retain copies
+of all prefix messages so that they are classical in the receiving
+marginals. After the prefix messages, \(Z\) has min-entropy at least
+\(h-(u+1)s_0\) given \(B\). The original \(P\) is within \(\xi\) of
+uniform given \(A\) by the seeded step with an exact seed. Subsequent
+prefix sends from \(A\) preserve that estimate. Apply
+Section~\ref{sec:transferseed} to source \(Z\) and seed \(P\) to obtain
+\(3\xi\) for \(C\). Returning to the actual state and its marginal costs
+\(2e\). The auxiliary controls in the nearby state need not be correct
+returned values, since only their lengths entered this calculation.
+
+Laboratory \(B\) now sends the unmarked \(P_j\) to \(A\). For those
+with bit \(0\), \(A\) computes their next \(Z_j\). For those with bit
+\(1\), \(A\) computes \(C_j\). The bound on \(C\) holds through these
+operations. Laboratory \(A\) sends \(C\) to \(B\) for the original \(F\),
+giving \(d(F\mid A)\le 4e+7\xi\). Only after this does \(A\) send the
+\(C_j\) for unmarked bit \(1\) and the next \(Z_j\) for both the
+previously marked indices and the newly marked bit \(0\) indices.
+Laboratory \(B\) computes the remaining \(F_j\). The bound on \(F\)
+still holds. Sending the original \(F\) to \(A\) for its update gives
+\(d(Z_{\mathrm{new}}\mid B)\le 8e+15\xi\). Finally \(B\) sends the remaining
+\(F_j\) for \(A\) to finish the other updates.
+
+\paragraph{Conclusion of the extraction proof.}
+Each seed is copied before evaluation. Local computations use fresh
+work without overwriting the variable being estimated. While an
+estimate is against one laboratory, sending copies away from that
+laboratory and computing elsewhere without a reply only applies a
+channel to the side information. This justifies the order even with
+entangled work. All marked next values are at \(B\) at the end.
+On every good transcript all changed indices are eventually marked.
+Starting from \(\xi\), the recurrence gives final distance at most
+\(4\cdot 8^g\xi\).
+
+All protocol messages were coherent copies of classical functions
+of the sources and labels. Keeping the desired classical variables
+and discarding unused copies gives exactly the original marginal on
+these variables and \(Q\) with the indicated functions evaluated.
+The real machines gained no communication. Multiplying by transcript
+masses and summing, the total trace norm is at most
+\[
+  8\cdot 8^g\xi +2\cdot 2^{u^7-u^8}+4u(N+1)2^{-a}\le\eta .
+\]
+This proves Theorem~\ref{thm:extract}.\hfill\(\square\)
+
+\section{A balanced seed with an exact sampler}\label{sec:feistel}
+
+All header lists have at most \(u\) entries. Choose \(t=Y\) on the
+left and \(d=(x,r)\) on the right, where \(x=X\) and \(r=(p,q)\)
+consists of two independent \(b\)-bit field elements. All choices are
+uniform and independent. Use \(2(u+1)b\le h\) bits of \(E(x,t)\) as
+the coefficients of two polynomials \(f,g\) of degree at most \(u\)
+over this field. Define the two-round Feistel permutation and its
+truncated output by
+\begin{equation}\label{eq:feistel}
+  v=p+f(q),\qquad z=q+g(v),\qquad F_t(d)=\pref_\ell(z).
+\end{equation}
+At fixed \(x,t\) this permutes \((p,q)\) to \((v,z)\). Given \(t\)
+and desired \(w\), sample \(x,v\) uniformly and \(z\) uniformly with
+prefix \(w\). Set \(q=z+g(v)\) and \(p=v+f(q)\). This produces the
+exact conditional law of \(d\). In particular \(W=F_t(d)\) is uniform
+given \(t\).
+
+For lists \(i,j\) of returned headers, define the vector \(V\) by
+\[
+  V_s=
+  \begin{cases}
+    \star & \text{if } (i_s,j_s)=(t,d),\\
+    F_{i_s}(j_s) & \text{otherwise}.
+  \end{cases}
+\]
+The symbol \(\star\) records physical equality of both labels. Two
+different pairs may yield the same extracted seed.
+
+\begin{lemma}[Joint header property]\label{lem:headers}
+For arbitrary local trace-nonincreasing instruments with these
+classical outputs and left residual \(Q\), on joint successes,
+\begin{equation}\label{eq:headers}
+  \norm{\rho_{WVQ}-\Unif_\ell\otimes\rho_{VQ}}_1\le\delta,
+  \qquad \delta=2\eta+2(u+1)^2 2^{-b}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix \(r\) and include the returned \(r\)'s, base equality bits, and
+success flags in Theorem~\ref{thm:extract}. In its product comparison
+the two original polynomials have fresh independent uniform coefficients
+even given the changed-base extracted strings and \(Q\). The values
+returned from changed bases are computable from this side information.
+
+For the unchanged base, list the distinct \(r\)'s, including the
+original once. This gives at most \(u+1\) fixed points in each classical
+block. Two distinct points with equal \(q\) have different \(v\).
+With unequal \(q\) they collide in \(v\) with probability \(2^{-b}\),
+by two-point interpolation for \(f\). Off the collision event, the
+evaluations of \(g\) at all the \(v\)'s are independent uniform by the
+Vandermonde determinant. Thus the \(z\)'s are independent uniform,
+with repetitions copied consistently. A physical return of the
+original pair reveals only \(\star\). In the product model the trace
+norm cost of collisions against the actual remaining marginal is at
+most twice their probability, since the event involves only \(f\)
+and the fixed points. Pay \(\eta\) each for the original state and the
+marginal, and average over \(r\).
+\end{proof}
+
+The instruments may include the original left labels in \(Q\).
+They need neither be unitaries nor have a minimum probability of success.
+
+\subsection{A bound without returned labels}\label{sec:gram}
+
+For fixed \(w\) let \(h_{tw}(d)=L[F_t(d)=w]-1\), where brackets
+denote an indicator. Its uniform \(d\)-mean is zero. For any vector-valued
+function \(b_d\) in a finite-dimensional Hilbert space,
+\begin{equation}\label{eq:gram}
+  \E_t\norm{\E_d h_{tw}(d)b_d}^{2}\le\gamma\,\E_d\norm{b_d}^2,
+  \qquad \gamma=L^2\sqrt{\delta+2^{-N}}.
+\end{equation}
+
+Indeed let \(M_{tz}=\E_d h_{tw}(d)h_{zw}(d)\). For any nonzero
+\(N\)-bit offset \(e\), apply~\eqref{eq:headers} to the returned pair
+\((t\oplus e,d)\), retaining \(t\). The two centered factors have
+product of magnitude at most \(L^2\) and product-model expectation
+zero, even against a sign selected at each \(t\). Hence
+\(\E_t\abs{M_{t,t\oplus e}}\le L^2\delta\). Every entry has absolute
+value at most \(L^2\). Including the diagonal gives
+\(\E_{t,z}\abs{M_{tz}}^2\le L^4(\delta+2^{-N})\).
+With uniform probability inner products, the map
+\(b\mapsto(\E_d h_{tw}(d)b_d)_t\) times its adjoint has kernel \(M\),
+with averaging over \(z\). Its norm is bounded by its Hilbert--Schmidt
+norm, proving the scalar claim. Sum over coordinates.
+
+Applying the adjoint to the constant function one gives
+\(\E_d\abs{\E_t h_{tw}(d)}^2\le\gamma\) at each \(w\).
+Since \(\E_t h_{tw}(d)=L\Pr[W=w\mid d]-1\), Cauchy--Schwarz and
+averaging over \(w\) give
+\begin{equation}\label{eq:rightprivacy}
+  \TV\bigl((W,d),(\Unif_\ell,d)\bigr)\le \sqrt{\gamma}/2 .
+\end{equation}
+
+\section{Physical shares and a comparison for any prefix}\label{sec:prefix}
+
+Put \(a_1=N\), \(k=2a_1-1\), and let \(n=(k+3)a_1/2=N^2+N\)
+be the size of each half of the inner ciphertext. Inner encryption
+uses \(G(w)\) and yields \(A,B\) of \(n\) qubits each, as specified in
+Sections~\ref{sec:classical} and~\ref{sec:quantum}. Write
+\(W_z=X^pZ^q\) for the real \(n\)-qubit Pauli with binary label
+\(z=(p,q)\). Define the public isometry
+\begin{equation}\label{eq:wrap}
+  J u_0=L^{-1/2}\sum_s\ket{s}_S(I_A\otimes W_{G(s)})u_0,
+\end{equation}
+where this evaluation of \(G\) produces \(2n\) bits. The left share
+is \(t,S,A\) and \(2b-\ell\) zero bits. The right share is \(d,B\).
+Both cost \(n+N+2b\).
+
+The decoder reads both headers in the computational basis and ignores
+the padding. It undoes the controlled Paulis, applies Hadamards to \(S\),
+and checks for zero. Failure rejects. Success acts by \(J^\dagger\),
+after which the inner decoder uses \(G\) of the returned seed. The
+honest action is exact, including when generator outputs collide.
+
+In the \emph{independent experiment}, sample \(t,d,w\) independently
+and uniformly, encrypt using \(w\), and use \(w\) for inner decoding
+precisely at \(\star\). On every changed pair use the public returned
+seed. Sampling \(d\) conditionally as in Section~\ref{sec:feistel}
+instead gives exactly the real law. The \(\star\) computation is
+internal to the comparison.
+
+From here on \(r\) denotes a prefix length, distinct from the field
+pair in Section~\ref{sec:feistel}. Fix \(1\le r\le T\). Run both
+machines along the continuation path, withholding submitted systems.
+This yields two local channels to all \(r\) registers and any work.
+Section~\ref{sec:stopping} justifies this operation even when an earlier
+check can stop the actual experiment.
+
+A prefix score requires all \(r\) outer range tests to succeed and
+then applies an arbitrary efficient effect to the recovered inner
+systems, \(R\), and left work. Its dependence on the right classical
+data for inner decoding is only via \(V\). The effect, denoted
+\(T_{wV}\), may also depend on the left labels and include further
+checks. We prove indistinguishability of its real and independent
+scores jointly for all \(r\) returns. The channels may couple all
+outputs on their respective sides.
+
+\subsection{Maps and the signed gap}\label{sec:maps}
+
+For fixed \(w\), purify the initial state, including the original
+encrypted and wrapped payload, reference, coins, and shared work, as
+\(\psi_w\) independent of \(t,d\). Write \(A_{ti},B_{dj}\) for local
+isometry blocks selected by the measured output lists. Reading the
+input headers first is exact. On each side the adjoint products sum
+to identity. Include discarded copies in the dilations. Put
+\(J_r=J^{\otimes r}\) and denote the \(r\) returned right payloads
+together by \(B_\star\). Define
+\[
+\begin{aligned}
+  \varphi_{tiw}&=A_{ti}\psi_w,
+  &\sum_i\norm{\varphi_{tiw}}^2&=1,\\
+  D_{dj}&=J_r^\dagger B_{dj},
+  &D_d&=\sum_j\ket{j}\otimes D_{dj},\\
+  D&=\abs{\mathcal{D}}^{-1/2}\sum_d\ket{d}\otimes D_d,
+  &K&=D^\dagger D,\\
+  K_d&=D_d^\dagger D_d,
+  &K_c&=\E_{d\mid t,w}K_d .
+\end{aligned}
+\]
+Here \(\mathcal{D}\) is the set of right input headers. The map \(D\)
+is local notation distinct from the earlier field degree. These maps
+are contractions. Let \(T_d\) be block diagonal on \(j\) with blocks
+\(T_{wV}\) for fixed \(t,i,w\). Since the conditional density relative
+to uniform is \(1+h_{tw}(d)\), the signed gap is
+\begin{equation}\label{eq:gap}
+\begin{aligned}
+  O[T]&=\E_d h_{tw}(d)D_d^\dagger T_dD_d,\qquad O[I]=K_c-K,\\
+  g[T]&=\E_{t,w}\sum_i\form{\varphi_{tiw}}{O[T]}{\varphi_{tiw}} .
+\end{aligned}
+\end{equation}
+The operator \(K\) is independent of \(t,i,w\). We use this
+independence only where the label-dependent effect has been removed.
+
+\subsection{Substitution in a product}\label{sec:substitution}
+
+Let \(U\) be the right input space excluding \(d\) and including private
+work, and \(E_0\) its private output. With \(B_0\) a copy of \(B_\star\)
+and \(\Phi\) the normalized maximally entangled vector on \(B_\star B_0\),
+put
+\[
+  V_{dj}=(\bra{\Phi}\otimes I_{E_0})(B_{dj}\otimes I_{B_0})
+    \colon U B_0\longrightarrow E_0,
+  \qquad \Dt_{dj}=I_{\mathrm{inner}}\otimes V_{dj}.
+\]
+Here \(V\) with two indices denotes a map. Stack \(j\) and then \(d\)
+as above to define \(\Dt_d,\Dt\) and \(\Kt=\Dt^\dagger\Dt\).
+The input to \(D_d\) consists of the returned left payloads including
+their \(S\) registers, and \(U\). The input to \(\Dt_d\) consists of
+the inner payloads and \(U B_0\). Their outputs coincide. The stack
+of \(V_{dj}\) is a contraction by the right isometry and a Bell
+projection. Expanding \(\Phi\) gives
+\[
+  V_{dj}V_{e l}^\dagger=
+       \frac{\Tr_{B_\star}(B_{dj}B_{e l}^\dagger)}{\dim B_\star}.
+\]
+
+The corresponding block of \(D_dD_e^\dagger\) is the conjugation
+average of \(B_{dj}B_{e l}^\dagger\) by \(r\) independent \(W_{G(s)}\).
+Indeed \(J_r\) occurs on both sides and the \(r\) left seed registers
+are untouched in between. Under independent uniform Pauli labels
+the average is the identity on \(B_\star\) times the normalized partial
+trace. Expand in the Pauli basis, in which each nonidentity coefficient
+has a balanced conjugation sign. The result is \(\Dt_d\Dt_e^\dagger\).
+This also holds with either or both header indices coherently stacked.
+Thus replacing all \(r\) slots costs \(r\) generator hybrids even for
+entangled right outputs.
+
+The substitution is used inside efficient scalar circuit evaluations.
+It requires no operator-norm pseudorandomness assumption.
+\begin{enumerate}
+\item Represent a rectangular contraction as a block
+\(E_{\mathrm{out}}^\dagger U_0 E_{\mathrm{in}}\) of a unitary with zero embeddings.
+Products use fresh work, leaving all zero projections pending. The
+isometries and their adjoints, \(J_r\), Bell projections, and normalized
+uniform stacks have such circuits. For a block \(C\) the complement is
+exactly
+\[
+  I-CC^\dagger=E_{\mathrm{out}}^\dagger U_0
+     (I-E_{\mathrm{in}}E_{\mathrm{in}}^\dagger)U_0^\dagger E_{\mathrm{out}}.
+\]
+Compute a flag for the indicated complement. Powers of these
+complements cost no repeated normalization. A test effect has a block
+obtained by computing its acceptance projection and reversing the circuit.
+
+\item At a product being changed, use the stacked right isometry adjoint
+followed by the forward isometry, with the same conjugating Pauli list
+across every block. Sample independent uniform labels at slots already
+replaced and public generator labels at later ones. One incoming
+classical challenge occupies the selected slot. The surrounding
+factors can use the real or fully substituted circuits. For a
+complement being changed, take the negative of the product difference.
+Leave all remaining complements intact.
+
+\item Sample \(t,w\) and measure \(i\) with its natural probability.
+Averaging the normalized conditional state gives exactly the sum of
+the subnormalized quadratic forms. Each signed \(d\)-average is twice
+a fair choice of the conditional sampler with positive sign or the
+uniform sampler with negative sign. Interference with the identity
+estimates the real part of any final scalar block by the binary
+probability \((1+\operatorname{Re}(\mathrm{value}))/2\).
+Flip the bit to reverse a sign. Use a fair bit for zero terms.
+Polynomial lists of positions can be padded to powers of two.
+No successful postselection is needed.
+\end{enumerate}
+
+Below we allow a factor \(32r\) for a single product in a square with
+two signed samples and \(128rm^3\) for the filtered telescope. These
+constants allow power-of-two padding. Each \(\Adv\) denotes the absolute
+probability gap of one efficient generator test that can select all
+its hybrid indices internally.
+
+\subsection{The square without labels}\label{sec:square}
+
+Write \(\avg\) for \(\E_{t,w}\sum_i\) in quadratic forms in
+\(\varphi=\varphi_{tiw}\). Define
+\[
+   S_0=\avg\norm{(K_c-K)\varphi}^2.
+\]
+Expand with independently signed \(d,e\). In
+\(D_d^\dagger(D_dD_e^\dagger)D_e\) substitute only the middle
+product. The result, within \(32r\Adv_0\), is
+\[
+   \avg\norm{\left(\E_d h_{tw}(d)\Dt_d^\dagger D_d\right)\varphi}^2 .
+\]
+Define the right contraction
+\[
+   C_d=\sum_j(I_{B_\star}\otimes V_{dj}^\dagger)B_{dj},
+   \qquad C=\E_d C_d .
+\]
+It is the \(B\) stack followed by the adjoint \(V\) stack leaving
+\(B_\star\) intact. Its type is \(U\to B_\star U B_0\).
+Since \(V_{dj}^\dagger\) acts only on \(E_0\),
+\begin{equation}\label{eq:factor}
+  \Dt_d^\dagger D_d=J_r^\dagger C_d,\qquad
+  Z=\Dt^\dagger D=J_r^\dagger C .
+\end{equation}
+Drop the final contraction \(J_r^\dagger\) in the square. The \(C_d\)
+commute with \(A_{ti}\). Sum over \(i\) using the left isometry and
+apply~\eqref{eq:gram} to \(C_d\psi_w\) for each \(w\). This yields
+\begin{equation}\label{eq:square}
+   S_0\le \gamma+32r\Adv_0 .
+\end{equation}
+There is no dimension or output-list factor. The square was taken
+only after the effect containing replacement keys had been removed.
+
+\subsection{The full score between spectral filters}\label{sec:filtered}
+
+For an efficiently chosen polynomially bounded power of two \(m\) put
+\[
+  R_m=(I-K)^m,\qquad P_m=I-(I-K)^m,\qquad
+  g_m[T]=\avg\form{P_m\varphi}{O[T]}{P_m\varphi}.
+\]
+These filters are positive contractions. The geometric sum and the
+intertwining identity for \(D\) give
+\begin{equation}\label{eq:geometric}
+  D_dP_m=\sum_{a=0}^{m-1}(D_dD^\dagger)(I-DD^\dagger)^aD .
+\end{equation}
+Insert this expansion on both sides of the test. Substitute every
+displayed product and the corresponding adjoints, leaving both bare end
+maps \(D\) unchanged. Moving \(\Dt^\dagger\) through each substituted
+power sums the new expression on one side to
+\begin{equation}\label{eq:subsum}
+   \Dt_d H_m Z,\qquad H_m=\sum_{a=0}^{m-1}(I-\Kt)^a .
+\end{equation}
+Call the resulting score \(\widetilde g_m[T]\). Select both exponents
+uniformly and telescope the products for that pair, padding to \(2m\)
+locations. At a selected location telescope the \(r\) Pauli slots.
+Section~\ref{sec:substitution} gives
+\begin{equation}\label{eq:telescope}
+  \abs{g_m[T]-\widetilde g_m[T]}\le 128rm^3\Adv_{m,T}.
+\end{equation}
+There are \(m^2\) choices, at most \(2m\) locations, fewer than \(2r\)
+padded slots, a factor two for the signed header, and two for
+interference. A difference of two test effects costs another factor
+two. No power is expanded into binomial coefficients.
+
+For fixed \(w\) form the following local experiment on independent
+\(t,d\).
+\begin{enumerate}
+\item Before revealing either input apply \(C\) to the right part of
+\(\psi_w\). Allocate the \(B_\star\) output to the left and \(U B_0\)
+to the right. Keep the reference and needed purifications on the left.
+This is a subnormalized shared input chosen independently of the headers.
+
+\item On the left apply \(A_{ti}\) and \(J_r^\dagger\) using the
+allocated \(B_\star\). Keep \(i\), the inner systems, the reference,
+and left work on success.
+
+\item On the right apply \(H_R/m\) followed by the instrument \(V_{dj}\),
+discarding its private output. Here
+\[
+    K_R=\E_d\sum_j V_{dj}^\dagger V_{dj},\qquad
+    H_R=\sum_{a=0}^{m-1}(I-K_R)^a .
+\]
+We have \(H_m=I_{\mathrm{inner}}\otimes H_R\) and \(\norm{H_R}\le m\).
+\end{enumerate}
+
+By~\eqref{eq:factor} and disjointness of the indicated maps, the branch
+vector is precisely \(\Dt_{dj}H_mZ\varphi_{tiw}/m\). No payload is
+sent after either header is known. Normalize the shared state if
+nonzero and restore its mass afterwards. Apply~\eqref{eq:headers} to
+joint successes. The whole test is on the left residual and \(V\).
+Select the \(W=w\) block, subtract \(1/L\) times the actual marginal,
+and test. The absolute result is at most \(\delta\). Multiplication by
+\(L\) produces \(h_{tw}(d)\), and multiplication by \(m^2\) restores
+the score. Hence
+\begin{equation}\label{eq:filtered}
+\begin{aligned}
+  \abs{\widetilde g_m[T]}&\le m^2L\delta,\\
+  \abs{g_m[T]}&\le B_m[T]=m^2L\delta+128rm^3\Adv_{m,T}.
+\end{aligned}
+\end{equation}
+This also applies to \(I\). The exponential loss \(L\) occurs
+entirely in a statistical estimate.
+
+\subsection{Removing the filters and handling uniformity}\label{sec:removal}
+
+For \(e_m=1/(2m+1)\), the scalar \(x(1-x)^{2m}\) on \([0,1]\) is at
+most \(e_m\), by maximization at \(x=1/(2m+1)\). Consequently
+\(\avg\form{R_m\varphi}{K}{R_m\varphi}\le e_m\).
+In the difference for \(K_c\), expand \(R_m=I-P_m\) on both sides
+of \(\Delta=K_c-K\). The term without \(P_m\) and both terms with
+one \(P_m\) each have absolute average at most \(\sqrt{S_0}\) by
+Cauchy--Schwarz. The remaining term is \(g_m[I]\). This works for
+noncommuting effects and gives
+\[
+  \avg\form{R_m\varphi}{K_c}{R_m\varphi}
+      \le e_m+3\sqrt{S_0}+B_m[I].
+\]
+
+For each of the two \(d\)-laws, subtract the filtered score from the
+full score one side at a time. Each term has a factor \(D_dR_m\varphi\)
+and a factor of average squared norm at most one. Cauchy--Schwarz gives
+\begin{equation}\label{eq:full}
+   \abs{g[T]}\le B_m[T]+2\sqrt{e_m}
+           +2\sqrt{e_m+3\sqrt{S_0}+B_m[I]} .
+\end{equation}
+All terms except \(e_m\) in the subsidiary bounds are negligible for
+each fixed polynomial \(m\). In particular \(L\le 2^u\) and \(b=16u\).
+To prove negligible error even with polynomial multiplicity \(P\),
+for any desired exponent \(z\) take a power of two \(m\) between
+\(P^2\lambda^{2z+4}\) and twice this value. Then \(P\) times the
+right-hand side of~\eqref{eq:full} is eventually below \(\lambda^{-z}\).
+The filter has inverse-polynomial truncation error at any fixed
+polynomial degree. Only the efficient reductions use the degree
+chosen for a particular exponent. The actual gap, code, and simulator
+are independent of \(m\), and the simulator has no cutoff for
+low-probability records.
+
+The same proof applies to a signed \emph{average} over a polynomial
+list of efficiently generated prefix experiments. Include the index in
+\(\avg\) and the sign in \(T\), and leave \(I\) unsigned
+in~\eqref{eq:square} and in the removal estimate. Use the common bound
+\(u\) on \(r\) for the generator tests, padding short lists with zero
+terms. The averaged square is positive and the unsigned \(g_m[I]\) is
+exactly the needed doubly filtered term. Each generator test samples the
+index internally. Multiplication by the padded list size \(P\) is
+covered above. This avoids choosing a nonuniform worst prefix or
+summing an unbounded collection of computational gaps.
+
+\section{Stopping-time telescoping through the first rejection}\label{sec:stopping}
+
+Run the local channels along the path on which all preceding checks
+have succeeded. They never act again on a submitted register. The
+decoder operations on earlier registers therefore commute as instruments
+with later local channels on this path. The unnormalized state on any
+successful prefix is obtained by running the path and then imposing
+its successful projections. This remains true when the private
+memories are entangled with all earlier systems. Conditioning a
+normalized state after each date would not justify the assertion.
+
+For each possible abort date \(r\), form two scores with the same test
+for the record consisting of \(r-1\) successes and \(\bot\), including
+the left memory after the \(r\)-th submission if desired.
+\begin{enumerate}
+  \item Require only the first \(r-1\) successes. Run the local
+  \(r\)-th step and discard its submitted registers entirely.
+  \item Require the first \(r\) successes and discard the \(r\)-th
+  decoded system.
+\end{enumerate}
+Their difference is exactly the score for first failure at \(r\).
+The trace-preserving \(r\)-th decoder with its result discarded leaves
+the reduced state of the tested systems unchanged. Subtracting its
+successful subchannel leaves its failing subchannel, including any
+correlation with \(R\) and the left memory. Add the score for \(T\)
+successes. At most \(2T+1\) positive-prefix scores with signs suffice.
+
+In the first score, fold the last untested local step into the final
+work of the prefix channels. The length-zero score depends on \(t\)
+and the left state only. It agrees exactly under both header laws
+since \(w\) is uniform given \(t\) and right operations are traced out.
+
+\paragraph{Two submissions.}
+For \(T=2\), write \(\mathcal{S}_r(f)\) for the score requiring \(r\)
+successful decodes and using test \(f\), with extra submissions
+ignored when only their memory is tested. Denote the outputs by
+\(O_1,O_2\). For any final test \(f\) the total is
+\[
+\begin{aligned}
+   &\mathcal{S}_0(f(\bot))-\mathcal{S}_1(f(\bot))\\
+   &\quad+\mathcal{S}_1(f(O_1,\bot))-\mathcal{S}_2(f(O_1,\bot))\\
+   &\quad+\mathcal{S}_2(f(O_1,O_2)).
+\end{aligned}
+\]
+An output unmentioned by \(f\) is traced out. The first line takes
+work after step one and the others take work after step two. This
+identity concerns scores on actual subnormalized states and applies
+also to quantum outputs.
+
+\paragraph{One common stream.}
+All positive-length scores have the form of Section~\ref{sec:prefix},
+with the inner projections and record test inside the effect. By the
+signed-average argument, the stopped experiments are indistinguishable.
+In the independent one replace \(G(w)\) throughout inner encryption and
+every \(\star\) decryption by a \emph{single common uniform stream}.
+The wrapper uses its own coherent evaluation. One classical generator
+challenge suffices to run the complete experiment, including the input,
+test, and machines. Changed headers always use the public algorithm,
+even on collisions. This step leaves every evaluation in \(J\) intact.
+
+It remains to give one input-independent simulator in the uniform-stream
+experiment for each type of message.
+
+\section{Classical messages}\label{sec:classical}
+
+\subsection{A polynomial AMD label}\label{sec:amd}
+
+Work over the field of size \(Q=2^{a_1}\). The message consists of
+\(k\) field elements \(m_i\). For algebraic manipulation detection
+(AMD), choose independent uniform field elements \(U,V\) and set
+\[
+\begin{aligned}
+    x_i&=m_i+VU^i \qquad (1\le i\le k), & d_0&=4k+5,\\
+    c_0&=U^{d_0}+VU+\sum_{i=1}^k x_iU^{i+1},
+      &z&=(U,V,x_1,\ldots,x_k,c_0).
+\end{aligned}
+\]
+The label has \(2n\) bits. Check \(c_0\) by this formula and invert
+by adding \(VU^i\). Two estimates will be needed.
+
+\begin{lemma}[Displacements and characters]\label{lem:amd}
+For every fixed message, any fixed nonzero additive displacement of
+\(z\) passes the check with probability at most
+\(\alpha=(d_0-1)/Q\). The mean of every nonconstant binary character
+of \(z\) has magnitude at most \(\beta=(2k+1)/Q\).
+\end{lemma}
+
+\begin{proof}
+If \(U\) changes, hold \(V\) fixed. The check difference in \(U\)
+has degree \(d_0-1\) with nonzero leading coefficient since \(d_0\)
+is odd. All other terms have degree at most \(2k+1\). If \(U\)
+stays fixed, the difference is a nonzero polynomial with the
+displacements of \(c_0,V,x_i\) as coefficients of distinct powers
+\(0,1,i+1\). Counting roots gives the first bound.
+
+For the second, write the character exponent as the field trace
+of a linear combination with coefficients \(A,B,C_i,H\) in label
+order. The coefficient of \(V\) after expansion is
+\[
+   B+\sum_{i=1}^k C_iU^i+
+      H\left(U+\sum_{i=1}^k U^{2i+1}\right).
+\]
+If \(H\ne 0\) its degree is \(2k+1\). Otherwise it is nonzero unless
+all \(B,C_i\) vanish. Averaging over \(V\) kills every term off the root
+set. In the exceptional remaining case \(A\ne 0\) and averaging over
+\(U\) gives zero. The second coin thus avoids any character-sum theorem.
+\end{proof}
+
+\subsection{Storage, rate, and individual privacy}\label{sec:classprivacy}
+
+Use the \(2n\)-bit stream to form \(y=z\oplus G(w)\). Prepare the Bell
+state \(\Phi_y=(W_y\otimes I)\Phi\) on \(AB\) and apply~\eqref{eq:wrap}.
+After range success, measure in this Bell basis, remove the returned
+stream by exclusive or, and check the label. Trace orthogonality of
+Paulis proves perfect recovery. The rate is
+\[
+   \frac{k a_1}{(k+3)a_1+2(N+2b)}\longrightarrow 1 .
+\]
+
+Even given both original headers the right payload is maximally mixed,
+since tracing out \(S\) removes its cross terms. Put \(P_s=W_{G(s)}\)
+and \(d_B=2^n\). The \(s,s'\) block of the left marginal at fixed \(y\)
+is
+\[
+  (Ld_B)^{-1} W_y P_s^{\mathsf{T}}
+                  (P_{s'}^{\mathsf{T}})^\dagger W_y^\dagger .
+\]
+Indeed, moving an operator through \(\Phi\) transposes it. When the
+Paulis coincide the block is constant. Otherwise conjugation gives a
+nonconstant binary sign character of \(y\) multiplying a fixed unitary.
+Its average over the two coins differs from the uniform-\(y\) average
+in block trace norm by at most \(\beta/L\). Even summing \(L^2\)
+block bounds gives trace distance at most \(L\beta/2\) from a common
+marginal. This includes any coincidences in \(G\). Convexity over
+classical messages with arbitrary conditional reference states proves
+individual statistical privacy. Later local processing preserves the
+bound.
+
+\subsection{Online simulation}\label{sec:classsim}
+
+Choose independent uniform headers and an independent uniform Bell
+label \(y\). Run the public wrapper and the actual machines, retaining
+their memory. Process each submission until the horizon or rejection.
+\begin{enumerate}
+  \item Reject on range failure.
+  \item At a changed pair, decode using its public seed and supply
+  the result as a replacement. Stop on rejection.
+  \item At \(\star\), issue \(\Same\) exactly when the measured label
+  \(y'\) equals \(y\). Otherwise reject and stop.
+\end{enumerate}
+Give the simulated left work if required.
+
+With a uniform stream, \(y\) is independent of \(z,M,R\). Until a
+discrepancy, all decisions in this simulation use only data independent
+of the message and the two coins. At a \(\star\) with different label,
+the true unmasked value is \(z\oplus(y'\oplus y)\). The nonzero
+displacement is independent of the coins on the simulator path.
+Summing first-discrepancy masses bounds the probability of any discarded
+pass by \(T\alpha\). Equivalently, even on the entire continuation
+path the union of the per-date events has mass at most \(T\alpha\).
+The measured labels are classical, so the same coupling controls the
+quantum left memory and \(R\). Repeated correct identity outputs
+cost nothing.
+
+\section{Quantum messages}\label{sec:quantum}
+
+\subsection{Encryption, recovery, and privacy}\label{sec:qenc}
+
+Let \(p=2n\) and \(k_q=p-2\lambda\). The isometry \(\Pad\) appends
+\(\lambda\) zero qubits and \(\lambda\) plus qubits to the message.
+Read \(\lambda^2\) candidate \(p\times p\) binary matrices from the
+inner stream. Under the uniform law these matrices are independent.
+Take the first invertible \(M\), defaulting to identity. A disjoint
+\(2p\)-bit suffix selects a Pauli \(W_l\). The encryption is
+\[
+   U_{lM}\Pad,\qquad U_{lM}=W_lU_M,\qquad U_M\ket{x}=\ket{Mx}.
+\]
+Gaussian elimination implements the inverse. Split the ciphertext into
+\(A,B\) and use \(J\). After range success invert the indicated
+encryption, project both check registers onto their initial states,
+and return the message subsystem or reject. Perfect recovery is exact
+for every stream. The aggregate rate
+\[
+  \frac{p-2\lambda}{p+2N+4b}
+\]
+tends to one.
+
+Counting successive independent columns, a uniform matrix is
+invertible with probability \(\prod_{i=1}^p(1-2^{-i})\). The product
+after the first factor is at least \(1-\sum_{i\ge 2}2^{-i}\). Thus
+the probability is at least \(1/4\). Conditional on finding an
+invertible matrix, it is uniform on \(\GL(p,2)\). The total default
+probability is \(\nu\le (3/4)^{\lambda^2}\).
+
+For individual privacy use exact uniformity of \(w\) given \(t\)
+on the left and~\eqref{eq:rightprivacy} on the right. On the chosen
+side, replace the now independent stream by uniform using generator
+security. The Pauli average makes the encrypted register maximally
+mixed and independent of \(R\). Applying \(J\) and taking the indicated
+marginal preserves independence. This gives computational privacy.
+
+\subsection{One online simulator}\label{sec:qsim}
+
+Sample independent headers, prepare a maximally entangled pair of
+\(p\)-qubit registers, and use the first half as ciphertext input to
+\(J\). Retain the partner. Run the machines and the ordinary range
+tests. Reject on failure and stop on any rejection.
+\begin{enumerate}
+\item At a changed pair, use the public inner decoder and supply any
+successful result as a replacement.
+\item At the first \(\star\) reaching the inner decoder, project the
+returned encrypted \(p\) qubits and the retained partner onto their
+original maximally entangled vector. Issue \(\Same\) on success and
+reject on failure.
+\item Reject any later \(\star\).
+\end{enumerate}
+The simulator can continue after \(\Same\) without possessing the
+routed input. Include its left work at the end if requested.
+
+\subsection{The first Bell test with all other outputs present}\label{sec:bell}
+
+Compare subnormalized states for all successes of a fixed prefix in
+the uniform-stream and simulated experiments. Allow the extra local
+step with outputs ignored from Section~\ref{sec:stopping}. Before any
+\(\star\) inner checks, run the prefix along the continuation path,
+project all outer ranges, and perform all changed-pair successful
+decodings. Retain their quantum results and all work. These operations
+act on separate output registers from the \(\star\) inner checks and
+commute with them as instruments. Copy all classical branch data.
+This defines a trace-nonincreasing instrument on the input ciphertext,
+independent of the uniform stream. No machine receives the partner.
+For prefixes without \(\star\), averaging the encryption Pauli gives
+exactly the simulator marginal, including \(R\).
+
+\paragraph{Identity amplitude.}
+On branches with at least one \(\star\), designate the earliest such
+ciphertext as output \(C\). All other systems, including the other
+\(\star\) ciphertexts, form an environment \(E\) together with purifying
+registers for the instrument. Keep classical branches orthogonal and
+discard branch copies at the end. The contraction from the \(p\)-qubit
+input to \(CE\) expands uniquely as
+\[
+  F=\sum_v W_v\otimes\ket{e_v},\qquad
+  \sum_v\norm{e_v}^2=\frac{\Tr(F^\dagger F)}{2^p}\le 1 .
+\]
+Expand each environment matrix entry in the orthogonal Pauli basis.
+Wiring the earliest output to \(C\) is a branch-controlled permutation.
+Equivalently, expand separately on each branch and sum the squared
+norms. The simulator's Bell projection contracts \(F\) to exactly
+\(e_0\), since the contraction of a term \(W_v\) with the two Bell
+vectors is \(2^{-p}\Tr W_v=[v=0]\). All other systems remain in
+that substate.
+
+\paragraph{Error before further use of the key.}
+First perform only the original first \(\star\) inverse and successful
+check. For any pure input with its reference the \(v=0\) amplitude
+is exactly the untouched message--reference vector times \(e_0\),
+independent of the stream. Write the remainder as an error vector.
+Averaging its squared norm over the encryption Pauli kills all
+off-diagonal terms by character orthogonality. For \(v=(x,z)\) the
+error labels under \(U_M^\dagger W_vU_M\) are
+\((M^{-1}x,M^{\mathsf{T}}z)\). If \(x\ne 0\), the first label is
+uniform nonzero for uniform invertible \(M\), and must vanish on the
+\(\lambda\) zero-check coordinates. If \(x=0\) and \(z\ne 0\), the
+second label must vanish on the \(\lambda\) plus-check coordinates.
+The corresponding probability is
+\[
+   \frac{2^{p-\lambda}-1}{2^p-1}\le 2^{-\lambda}.
+\]
+Thus the mean squared error norm is at most
+\(\varepsilon_q=2^{-\lambda}+\nu\), with branch masses already
+included. The calculation leaves \(E\) intact. It is essential to
+estimate this error before any later check using the same Pauli.
+
+All later successful checks together form a contraction for each
+fixed stream. They cannot increase the mean squared error, even
+when they depend on that stream. For subnormalized vectors \(f,g\),
+\[
+ \norm{\ket{f}\bra{f}-\ket{g}\bra{g}}_1
+   \le (\norm{f}+\norm{g})\norm{f-g},
+\]
+by adding and subtracting \(\ket{g}\bra{f}\). Both the actual and
+identity-only stacks have norm at most one. Cauchy--Schwarz therefore
+charges at most \(2\sqrt{\varepsilon_q}\) in trace norm for keeping
+only the identity amplitude. On branches with exactly one \(\star\)
+this is precisely the simulator's successful state.
+
+\paragraph{A second unchanged pair.}
+On branches with another \(\star\), the remaining \(e_0\) state
+before those checks is independent of the stream. Test only the
+next \(\star\) and bound the probability of all later successes
+by its pass probability. For fixed \(M\), averaging its acceptance
+projection over \(l\) gives
+\[
+  \E_l U_{lM}\Pad\Pad^\dagger U_{lM}^\dagger
+    =\frac{2^{p-2\lambda}}{2^p}I=2^{-2\lambda}I
+\]
+by Pauli averaging and the rank of the padding subspace. This holds
+in the presence of every other register. The total remaining mass
+of these branches is at most \(2^{-2\lambda}\), and the simulator
+gives them zero successful mass. Thus the trace norm for each
+positive prefix is bounded by
+\begin{equation}\label{eq:bell}
+   2\sqrt{2^{-\lambda}+\nu}+2^{-2\lambda}.
+\end{equation}
+
+The zero prefix is exact by Pauli averaging. Apply the failure
+subtraction of Section~\ref{sec:stopping} to the simulator, whose
+two-outcome tests also sum to a trace-preserving operation with the
+output discarded. It follows that \(2T+1\) times~\eqref{eq:bell}
+suffices for the entire stopped record. This accounts for the state
+on a failed Bell test without assuming a fresh encryption key after
+success. Mixed inputs follow by purification.
+
+\section{Interactive feedback and conclusion of the proof}\label{sec:feedback}
+
+The comparisons allow an independent controller to start with \(R\),
+receive the decoded systems in order, perform arbitrary efficient
+operations including measurements, and stop at any date. With no
+further commands this follows by processing the record, with one
+refinement when the final left memory is requested at a voluntary stop.
+For each date take the corresponding prefix and include the controller's
+first-stop effect for that date, using the memory at precisely that
+date. No later operations are needed. Failure at that date still uses
+the two terms of Section~\ref{sec:stopping}.
+
+More generally, allow a polynomial-size efficiently enumerable set of
+complete classical command histories, including timing and destinations.
+For example, allow at most \(O(\log\lambda)\) bits on a fixed schedule,
+with arbitrarily many continuations up to the polynomial horizon and a
+stop date. Commands may be chosen adaptively using the controller's
+memory, \(R\), and previous decoded outputs. The split machines have
+no other access to the controller or each other.
+
+Use a history only up to the actual stopping date, counting each
+distinct prefix once. For a fixed history hardwire its commands into
+the respective machines. Put the controller circuit, including
+projections requiring exactly those commands at the appropriate
+times, in the prefix effect. This computes the joint subnormalized
+score for that history because along the fixed path the controller
+acts on systems disjoint from subsequent submissions. The same
+argument holds in the ideal experiment, routing \(\Same\) through
+the functionality before the controller acts.
+
+Sum over the polynomial list of histories and dates by
+Section~\ref{sec:removal}. For an abort score require commands only
+up to that submission and feed the controller the abort symbol in
+\emph{both} terms of the subtraction. For each history the statistical
+errors in Sections~\ref{sec:classical} and~\ref{sec:quantum} bound
+all contractions of its subnormalized record. All comparisons remain
+negligible. The online simulators simply execute received commands
+without predicting the history. A polynomial bound on conversation
+length alone can allow exponentially many histories.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:main}]
+Combine~\eqref{eq:full}, stopping-time telescoping, the common-stream
+hybrid, and the statistical simulations. The error is negligible
+for every prescribed polynomial horizon. All algorithms have size
+polynomial in \(u\), hence in \(\lambda\) for each chosen horizon.
+The large exponents serve existence and explicit error accounting.
+Neither a filter length nor a target distinguishing accuracy enters
+the implementation. The coherent Pauli wrapper, spectral filter,
+and distribution of shared work from~\cite{companion} have been
+derived above, together with the multi-output extraction proof,
+balanced permutation, prefix comparison, stopped simulation, and
+joint first-identity estimate. The only computational assumption
+is the stated decisional LWE assumption.
+\end{proof}
+
+\section{Finite-dimensional identities for extraction}\label{sec:identities}
+
+We record the state identities and their dimension factors. Every
+state in the purified-distance argument is normalized. The small
+transcript probabilities were separated before using that argument.
+
+\paragraph{Purifications and the metric.}
+Identify a bipartite vector with its coefficient matrix \(V\).
+Its first marginal is \(VV^\dagger\), so all purifications of \(\rho\)
+have the form \(\sqrt{\rho}\) times a partial isometry on the
+purifying indices. After zero padding a unitary on those indices
+relates any two purifications. Maximizing absolute overlap therefore
+gives
+\[
+  \max_U\abs{\Tr(\sqrt{\rho}\sqrt{\sigma}\,U)}
+   =\norm{\sqrt{\rho}\sqrt{\sigma}}_1=F
+\]
+by singular value decomposition. This proves the embedding assertion
+in both directions. For pure states trace distance is \(\sqrt{1-F^2}\)
+by diagonalization in their span. Thus purified distance is the
+minimum pure-state trace distance over purifications. To prove its
+triangle inequality, fix a purification of the middle state and choose
+optimal purifications of both endpoints against it. The pure-state
+triangle inequality suffices. Dilating a channel to an isometry and
+adding its discarded systems to the purifier proves contractivity.
+Trace distance of the marginals is no larger by trace-norm duality.
+
+\paragraph{The converse estimate.}
+First take \(\rho\) invertible and put
+\[
+    A=\rho^{-1/2}\sqrt{\sqrt{\rho}\,\sigma\sqrt{\rho}}\,\rho^{-1/2}.
+\]
+Then \(A\rho A=\sigma\). In an eigenbasis of \(A\) with eigenvalues
+\(a_i\), measuring the two states gives probabilities \(p_i\) and
+\(q_i=a_i^2p_i\). Thus
+\[
+   F=\Tr(\rho A)=\sum_i\sqrt{p_iq_i}
+    \ge\sum_i\min(p_i,q_i)
+    \ge 1-\tfrac12\norm{\rho-\sigma}_1 ,
+\]
+where the last inequality uses measurement contractivity.
+Approximate a singular \(\rho\) by mixing in the maximally mixed
+state and use continuity. Therefore \(1-F^2\le\norm{\rho-\sigma}_1\).
+
+\paragraph{The weighted inequality.}
+For Section~\ref{sec:short}, put \(B=\sigma^{-1/4}\Delta\sigma^{-1/4}\).
+The support of \(\Delta\) lies in that of \(\sigma\). For every unitary
+\(U\),
+\[
+  \abs{\Tr(U\Delta)}\le
+    \norm{B}_2\norm{\sigma^{1/4}U\sigma^{1/4}}_2\le\norm{B}_2 .
+\]
+The first step is Hilbert--Schmidt Cauchy--Schwarz. The squared
+second factor is the Hilbert--Schmidt pairing of \(\sqrt{\sigma}\)
+with a unitary conjugate of \(\sqrt{\sigma}\), at most
+\(\Tr\sigma=1\). Maximizing over \(U\) proves the desired norm estimate.
+
+\section{Scope and sharp bounds}\label{sec:limits}
+
+\subsection{The cost of a prescribed horizon}\label{sec:support}
+
+Capacity \(u\) permits early stopping and every shorter horizon. In
+particular one code already covers all horizons through
+\(\max(\lambda,\ell)\) without increasing \(u\) for those horizons.
+One could ask for a single fixed family of block length polynomial in
+\(\lambda\), secure for every polynomial number of returns without
+specifying a capacity. This stronger quantifier order remains open.
+The following bound concerns the joint statistical statement used in
+the proof, before any payload test.
+
+\begin{proposition}[Support bound for joint row uniformity]\label{prop:rows}
+Let a deterministic table \(F(t,d)\) have \(N_L\) left bits, \(N_R\)
+right bits, and \(\ell\) output bits. For independent uniform \(t,d\)
+and any \(r+1\) distinct binary offsets \(e_0,\ldots,e_r\) of the
+left index, set \(Z_j=F(t\oplus e_j,d)\). Suppose that each \(Z_j\)
+is within trace norm \(\delta\) of fresh uniform given \(t\) and
+all other \(r\) values. If \(r+1\le 2^{N_L}\), then
+\begin{equation}\label{eq:support}
+   2\max\{0,1-2^{N_R-(r+1)\ell}\}\le (r+1)\delta .
+\end{equation}
+In particular, if \((r+1)\delta<1\), then \(N_R\ge(r+1)\ell\).
+This coefficient is sharp for the stated row condition.
+\end{proposition}
+
+\begin{proof}
+The hypothesis is a necessary special case of~\eqref{eq:headers} for
+lists of size \(r\). Indeed \(t\oplus e_j\) is itself a uniform left
+index, the other rows are the \(r\) nonzero relative offsets, and
+the left side information may include the index. Marginalization gives
+the same conclusion for every smaller sublist.
+
+Replace the coordinates by independent uniforms in order. Each step
+costs at most \(\delta\) by the marginal guarantee with already
+replaced coordinates discarded and fresh uniforms attached. Hence
+the trace norm of the whole vector given \(t\) from uniform is at most
+\((r+1)\delta\). For fixed \(t\) the actual support has size at most
+\(2^{N_R}\). The test for membership in this support always accepts
+the real vector and accepts a uniform vector with probability at
+most \(\min\{1,2^{N_R-(r+1)\ell}\}\). Average over \(t\) and multiply
+total variation by two to obtain~\eqref{eq:support}. If \(N_R\)
+were smaller than \((r+1)\ell\), integrality would make the left
+side at least one.
+
+For sharpness take \(2^\ell\) rows with \(r+1\le 2^\ell\), use the
+rows as field points, and take the right index to be \(r+1\)
+independent coefficients of a polynomial of degree at most \(r\)
+over \(\F_{2^\ell}\). Evaluation at any \(r+1\) distinct points is
+bijective by interpolation. Thus \(\delta=0\) at \(N_R=(r+1)\ell\)
+for this row condition.
+\end{proof}
+
+For a fixed polynomial right length and sufficiently many rows one
+can always choose a polynomial \(r\) exceeding the bound. The balanced
+construction has exponentially many rows. Consequently, improving
+the statistical estimates for this same full-list property cannot
+remove its capacity parameter. The observer in Theorem~\ref{thm:main}
+receives decoded values on successful checks and has no interface
+revealing a list of returned seeds. Equation~\eqref{eq:support} gives
+no rate upper bound for continuous codes.
+
+\subsection{Why the proof treats a prefix jointly}\label{sec:joint}
+
+There are three distinct conditioning issues.
+\begin{enumerate}
+\item Marginals at every date cannot determine the joint law. Two
+fair bits can be identical or independent with exactly the same
+marginals. The initial advice and two field polynomials in
+Sections~\ref{sec:extractor} and~\ref{sec:feistel} give joint control.
+Repeated points share their evaluation, and the original point
+contributes a return instruction.
+
+\item Conditioning on survival can divide a small error by an
+arbitrarily small probability. In Section~\ref{sec:stopping} each
+term is a subnormalized score, and each abort term is a difference
+of two such scores. The record uses at most \(2T+1\) terms. Only
+the extractor analysis drops small transcripts, with the total
+mass explicitly bounded.
+
+\item A successful quantum identity must preserve the reference and
+correlations with every later replacement. Twirling once per date
+with independent keys would change the law. The first-identity
+estimate controls a vector with every remaining system present.
+Subsequent successful checks act contractively on that vector.
+The second-use estimate applies only to the part already independent
+of the key.
+\end{enumerate}
+
+The controller extension permits polynomially many possible command
+histories and arbitrary adaptive local operations on each machine's
+own information. Broadcasting every long decoded result for use in
+later operations can lead to exponentially many histories. The
+fixed-history sum then lacks a polynomial bound on computational
+losses. This stronger interaction and resubmission of decoded
+codewords remain unresolved. Giving the observer left private work
+uses exactly the direction of the extractor estimate. Decoupling
+one side alone does not imply decoupling the joint final workspace.
+
+\subsection{Statistical privacy of quantum shares}\label{sec:privacywall}
+
+\begin{proposition}[The half-rate bound]\label{prop:privacy}
+Suppose a \(k\)-qubit message is recovered exactly from shares \(A,B\).
+For a maximally entangled input with reference \(R\), let the left
+privacy error in trace distance from a product with the true reference
+be at most \(\varepsilon\). Then
+\begin{equation}\label{eq:privwall}
+\begin{aligned}
+  2\log\dim B &\ge I(R:B\mid A)\\
+  &\ge 2k-2\varepsilon k
+     -(1+\varepsilon)h_2\left(\frac{\varepsilon}{1+\varepsilon}\right),
+\end{aligned}
+\end{equation}
+where \(h_2\) is binary entropy. Vanishing statistical privacy errors
+on both shares force aggregate rate at most \(1/2+o(1)\).
+\end{proposition}
+
+\begin{proof}
+Exact recovery and data processing give \(I(R:AB)\ge 2k\).
+Let \(\rho=\rho_{RA}\) and let \(\sigma=\rho_R\otimes\sigma_A\)
+be the comparison product. Write \(d=\norm{\rho-\sigma}_1/2\).
+For \(d>0\) write \(\rho-\sigma=d(\tau_+-\tau_-)\) with the positive
+and negative parts normalized to states. Mixing each state with the
+opposite part gives the common state
+\[
+    \frac{\rho+d\tau_-}{1+d}=\frac{\sigma+d\tau_+}{1+d}.
+\]
+The conditional entropy \(S(R\mid A)\) of a mixture lies between
+the average conditional entropy and that average plus the entropy
+of the mixing bit. Introduce a classical bit \(J\) for the components.
+The difference is \(I(R:J\mid A)\), nonnegative by strong
+subadditivity and at most \(H(J)\) since \(J\) is classical.
+Each component conditional entropy lies in \([-k,k]\).
+Apply both bounds to the common state and subtract. Since
+\(S(R\mid A)_\sigma=k\), we get
+\[
+   I(R:A)_\rho\le 2dk+(1+d)h_2\left(\frac{d}{1+d}\right)
+       \le 2\varepsilon k+
+       (1+\varepsilon)h_2\left(\frac{\varepsilon}{1+\varepsilon}\right).
+\]
+The product case \(d=0\) is immediate. Subtract this estimate from
+\(I(R:AB)\) using the chain rule. The upper bound in~\eqref{eq:privwall}
+follows by writing \(I(R:B\mid A)=S(B\mid A)-S(B\mid RA)\) as a
+difference of conditional entropies of \(B\).
+Interchange the shares to obtain
+\(\log\dim A+\log\dim B\ge 2k-o(k)\) when both errors vanish.
+\end{proof}
+
+The constant is attainable for privacy and recovery alone. For
+\(k\ge2\) use \(\F_{2^k}\) and fix \(\omega\notin\{0,1\}\). Apply the
+isometry
+\[
+  \ket{s}\longmapsto 2^{-k/2}\sum_{t\in\F_{2^k}}
+   \ket{t+s}_A\ket{t+\omega s}_B\ket{t}_E
+\]
+and discard \(E\). Either single share is uniform on diagonal inputs
+and tracing the other share and \(E\) kills every off-diagonal
+\(\ket{s}\bra{s'}\), since equality of the two \(t\)'s and of the
+traced share forces \(s=s'\). The invertible linear change from
+\((t+s,t+\omega s)\) to \((s,t)\) recovers the input coherently,
+leaving a message-independent auxiliary state. Each share costs
+\(k\) qubits. This example asserts only privacy and recovery.
+The bound places no such restriction on computational privacy or
+on a classical input.
+
+\section{Finite verification and its limits}\label{sec:checks}
+
+Run the following command from the directory containing
+\texttt{verify.py}.
+\begin{verbatim}
+OMP_NUM_THREADS=1 python3 -I -B -W error verify.py
+\end{verbatim}
+The verifier uses only the Python standard library and raises exceptions
+on failed checks even with optimization enabled. Counts and discrete
+field operations are exact. Floating-point identities use tolerance
+\(2\times 10^{-10}\). The eight groups exercise the following cases.
+
+\begin{description}
+\item[Parameters.] Bit budgets for several horizons and exact rational
+grid sampling.
+\item[Extraction.] Graph intersections, one-bit signs, character Gram
+matrices, advice separation, and both update schedules over all small
+mark patterns.
+\item[Permutation.] Every pair of polynomials of degree at
+most two over the four-element field, inverse fibers, repeated points,
+collisions, and distances to the actual marginal.
+\item[Side information.] Two local success maps on entangled work,
+signed character bounds, a qubit guessing measurement, and exact
+interpolation at the row threshold.
+\item[Transfer.] Two returned qubits in a joint map, cross-header
+products, individual hybrid slots, local factorization, noncommuting
+filter effects, and a rectangular complement.
+\item[Classical messages.] All additive displacements and binary
+characters for three small messages, and a joint three-date distribution.
+\item[Quantum messages.] All invertible three-bit matrices, all
+encryption Paulis, and a coherent two-output example with a reference
+and key reuse.
+\item[Stopping.] Unnormalized density matrices of retained work,
+including off-diagonal entries and the full stopped mass.
+\end{description}
+
+These finite tests check identities and examples. They do not instantiate
+the asymptotic extractor, establish LWE hardness, or replace the security
+proof.
+
+\section*{Acknowledgments and Author Contributions}
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{9}
+
+\bibitem{companion}
+Q.~Peng and P.~Wu.
+\emph{Plain-LWE Zero-CRS Rate-Approaching-One Quantum Split-State Non-Malleable Codes}.
+Zenodo, January 1, 2027.
+DOI \href{https://doi.org/10.5281/zenodo.25861506}{\nolinkurl{10.5281/zenodo.25861506}}.
+Concept DOI \href{https://doi.org/10.5281/zenodo.25861505}{\nolinkurl{10.5281/zenodo.25861505}}.
+
+\bibitem{continuousqnmc}
+Q.~Peng and P.~Wu.
+\emph{Continuous Quantum Split-State Non-Malleable Codes}.
+Zenodo, v1.2.0, December 31, 2026.
+DOI \href{https://doi.org/10.5281/zenodo.25841291}{\nolinkurl{10.5281/zenodo.25841291}}.
+Concept DOI \href{https://doi.org/10.5281/zenodo.25829526}{\nolinkurl{10.5281/zenodo.25829526}}.
+
+\bibitem{classicalcnmc}
+Q.~Peng and P.~Wu.
+\emph{Plain-Model Continuous Classical Split-State Non-Malleable Codes}.
+Zenodo, v1.1.0, December 31, 2026.
+DOI \href{https://doi.org/10.5281/zenodo.25859565}{\nolinkurl{10.5281/zenodo.25859565}}.
+Concept DOI \href{https://doi.org/10.5281/zenodo.25823446}{\nolinkurl{10.5281/zenodo.25823446}}.
+
+\bibitem{cl17}
+E.~Chattopadhyay and X.~Li.
+\emph{Non-Malleable Codes and Extractors for Small-Depth Circuits, and Affine Functions}.
+STOC 2017.
+
+\bibitem{abj24}
+D.~Aggarwal, N.~G.~Boddu, and R.~Jain.
+\emph{Quantum Split-State Non-Malleable Codes}.
+IEEE Transactions on Information Theory, 2024.
+
+\bibitem{bgjr25}
+N.~G.~Boddu, V.~Goyal, R.~Jain, and J.~Ribeiro.
+\emph{Split-State Quantum Non-Malleable Codes}.
+TCC 2024 / IEEE Transactions on Information Theory, 2025.
+
+\bibitem{faust}
+S.~Faust, P.~Mukherjee, J.~B.~Nielsen, and D.~Venturi.
+\emph{Continuous Non-Malleable Codes}.
+EUROCRYPT 2014.
+Cryptology ePrint Archive, Report 2014/173.
+\url{https://eprint.iacr.org/2014/173}.
+
+\bibitem{opv}
+R.~Ostrovsky, G.~Persiano, and D.~Venturi.
+\emph{Cryptology ePrint Archive}, Report 2019/055, 2019.
+\url{https://eprint.iacr.org/2019/055}.
+
+\bibitem{venturi}
+D.~Venturi.
+\emph{Cryptology ePrint Archive}, Report 2026/3687, 2026.
+\url{https://eprint.iacr.org/2026/3687}.
+
+\bibitem{bjk}
+N.~G.~Boddu, R.~Jain, and U.~Kapshikar.
+\emph{Quantum Secure Non-Malleable Extractors}.
+arXiv:2109.03097v5, September 2024.
+\url{https://arxiv.org/abs/2109.03097v5}.
+
+\end{thebibliography}
+\end{document}
